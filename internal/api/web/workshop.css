@@ -313,6 +313,17 @@ td button {
   padding-left: .8rem;
   border-left: .2rem solid #bcd8d8;
 }
+.candidate-list {
+  margin-block: .5rem 0;
+  padding-left: 1.2rem;
+}
+.candidate-list li {
+  margin-block: .3rem;
+}
+.candidate-list button {
+  min-height: 1.8rem;
+  padding: .1rem .45rem;
+}
 @media (max-width: 38rem) {
   .intake-controls {
     gap: .8rem;

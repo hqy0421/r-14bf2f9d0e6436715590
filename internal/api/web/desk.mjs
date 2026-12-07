@@ -2,6 +2,7 @@ import {CalibrationView} from "./calibration.mjs";
 import {FindingsView} from "./findings.mjs";
 import {ObservationsView} from "./observations.mjs";
 import {writeOverview} from "./overview.mjs";
+import {SelectionsView} from "./selections.mjs";
 import {renderTimeline} from "./timeline.mjs";
 import {fillSelect, getJSON, queryPath, sendJSON, trialPath} from "./view.mjs";
 
@@ -61,6 +62,31 @@ const findings = new FindingsView(
   status,
 );
 
+function inspect(id) {
+  jump("observations");
+  observations.choose(id);
+}
+
+async function refreshDesk(message) {
+  if (!snapshot) {
+    return;
+  }
+  const id = snapshot.brief.trial;
+  try {
+    const result = await getJSON(trialPath(id, "/workshop"));
+    if (snapshot && snapshot.brief.trial === id) {
+      render(result);
+      if (message) {
+        status(message);
+      }
+    }
+  } catch (error) {
+    status(error.message, true);
+  }
+}
+
+const selections = new SelectionsView(byID("touch-selections"), refreshDesk, status, inspect);
+
 function jump(view) {
   for (const panel of panes) {
     panel.hidden = panel.id !== view;
@@ -98,14 +124,12 @@ function render(result) {
     jump("overview");
     status("", false, byID("add-finding"));
   }
-  writeOverview({summary: byID("summary"), lanes: byID("lanes"), splits: byID("splits")}, result, id => {
-    jump("observations");
-    observations.choose(id);
-  });
+  writeOverview({summary: byID("summary"), lanes: byID("lanes"), splits: byID("splits")}, result, inspect);
   draw();
   calibration.load(brief);
   observations.load(result, changed);
   findings.load(result, changed);
+  selections.load(result);
 }
 
 function setAddress(id) {

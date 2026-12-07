@@ -32,7 +32,7 @@ func TestCrossingUncertaintyIsNotAnAssignment(t *testing.T) {
 	if err := trial.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	r := report.Assemble(exchange.Build(trial))
+	r := report.Assemble(exchange.Build(trial, domain.NewSelections(trial)))
 	for _, b := range r.Replay.Boundaries {
 		if b.Touch.Status != "ambiguous" || len(b.Touch.Candidates) != 1 || b.Touch.Signal != "" {
 			t.Fatalf("touch must be a candidate only: %#v", b)

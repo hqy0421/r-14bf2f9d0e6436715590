@@ -8,9 +8,10 @@ import (
 )
 
 type Pick struct {
-	Status     string   `json:"status"`
-	Signal     string   `json:"signal,omitempty"`
-	Candidates []string `json:"candidates,omitempty"`
+	Status     string          `json:"status"`
+	Signal     string          `json:"signal,omitempty"`
+	Candidates []string        `json:"candidates,omitempty"`
+	Selection  *SelectionState `json:"selection,omitempty"`
 }
 
 type Boundary struct {
@@ -29,7 +30,7 @@ type Replay struct {
 	Boundaries   []Boundary          `json:"boundaries"`
 }
 
-func Build(t domain.Trial) Replay {
+func Build(t domain.Trial, selections domain.Selections) Replay {
 	r := Replay{
 		Trial: t.ID, Revision: t.Revision,
 		Observations: make([]clock.Observation, 0, len(t.Signals)),
@@ -43,7 +44,9 @@ func Build(t domain.Trial) Replay {
 	})
 	var starts []clock.Observation
 	byLane := make(map[string][]clock.Observation)
+	bySignal := make(map[string]clock.Observation, len(r.Observations))
 	for _, o := range r.Observations {
+		bySignal[o.Signal.ID] = o
 		if o.Signal.Kind == domain.Start && o.Time != nil {
 			starts = append(starts, o)
 		} else if o.Time != nil {
@@ -55,6 +58,9 @@ func Build(t domain.Trial) Replay {
 		for i, w := range lane.Windows {
 			touches, leaves := candidates(byLane[lane.ID], w)
 			b := Boundary{Lane: lane.ID, Leg: i + 1, Window: w, Touch: pick(touches, &w)}
+			if sel, ok := selections.Find(lane.ID, i+1); ok {
+				b.Touch = applySelection(b.Touch, sel, touches, w, bySignal)
+			}
 			if i < len(lane.Windows)-1 {
 				outgoing := pick(leaves, &w)
 				b.Leave = &outgoing

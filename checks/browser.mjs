@@ -143,7 +143,30 @@ try {
   });
   await until(() => page.evaluate(() => document.getElementById("findings-list").innerText.includes("Relay equipment checked.")), "resolution shown");
   assert.match(await page.evaluate(() => document.getElementById("revision").innerText), /trial r1 · inspection v2/);
-  console.log("RelayClock browser PASS: JSON import, mapped timeline, native and calibration CSV, source filter, recorded finding, reload, and resolution.");
+  await page.evaluate(() => document.querySelector('[data-view="overview"]').click());
+  await until(() => page.evaluate(() => !document.getElementById("overview").hidden), "overview view");
+  await page.evaluate(() => {
+    [...document.querySelectorAll("#touch-selections summary")]
+      .find(item => item.textContent.includes("2 touch candidates")).click();
+  });
+  await page.evaluate(() => {
+    const row = [...document.querySelectorAll("#touch-selections li")]
+      .find(item => item.textContent.includes("l5-touch-b"));
+    [...row.querySelectorAll("button")].find(item => item.textContent === "Use for splits").click();
+  });
+  await until(() => page.evaluate(() =>
+    document.getElementById("touch-selections").innerText.includes("Manually selected l5-touch-b")), "touch selection saved");
+  const selectedCSV = await page.evaluate(async () => (await fetch(document.getElementById("splits-export").href)).text());
+  assert.match(selectedCSV, /dock-practice,1,L5,1,swim,bounded,29236,29244,observed,horn,selected,l5-touch-b/);
+  await page.evaluate(() => {
+    [...document.querySelectorAll("#touch-selections button")]
+      .find(item => item.textContent === "Withdraw selection").click();
+  });
+  await until(() => page.evaluate(() => {
+    const text = document.getElementById("touch-selections").innerText;
+    return text.includes("Ambiguous") && !text.includes("Manually selected");
+  }), "automatic pairing restored");
+  console.log("RelayClock browser PASS: JSON import, mapped timeline, native and calibration CSV, source filter, recorded finding, reload, resolution, touch selection, and withdrawal.");
 } finally {
   page?.close();
   await release(browser);

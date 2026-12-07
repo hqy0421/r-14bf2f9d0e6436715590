@@ -19,6 +19,7 @@ type Brief struct {
 	Lanes         []exchange.LaneMonitor   `json:"lanes"`
 	Capture       Capture                  `json:"capture"`
 	Inspection    domain.Inspection        `json:"inspection"`
+	Selections    domain.Selections        `json:"selections"`
 	FindingCounts FindingCounts            `json:"finding_counts"`
 }
 
@@ -35,8 +36,8 @@ type FindingCounts struct {
 	OtherRevision int `json:"recorded_on_earlier_revision"`
 }
 
-func BuildBrief(t domain.Trial, inspection domain.Inspection) (Brief, Review) {
-	replay := exchange.Build(t)
+func BuildBrief(t domain.Trial, inspection domain.Inspection, selections domain.Selections) (Brief, Review) {
+	replay := exchange.Build(t, selections)
 	b := Brief{
 		Trial:      t.ID,
 		Revision:   t.Revision,
@@ -44,6 +45,7 @@ func BuildBrief(t domain.Trial, inspection domain.Inspection) (Brief, Review) {
 		Sources:    clock.AssessSources(t, replay.Observations),
 		Lanes:      exchange.AssessLanes(t, replay),
 		Inspection: inspection,
+		Selections: selections,
 	}
 	for _, finding := range inspection.Findings {
 		if finding.Resolution == nil {

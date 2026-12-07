@@ -14,7 +14,7 @@ type PickTally struct {
 
 func (t *PickTally) collect(p Pick) {
 	switch p.Status {
-	case "observed":
+	case "observed", "selected":
 		t.Observed++
 	case "missing":
 		t.Missing++

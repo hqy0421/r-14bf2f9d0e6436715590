@@ -132,11 +132,11 @@ func (s server) splitsCSV(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s server) loadReview(r *http.Request) (report.Review, error) {
-	t, err := s.store.Read(r.PathValue("id"))
+	t, selections, err := s.store.ReadReview(r.PathValue("id"))
 	if err != nil {
 		return report.Review{}, err
 	}
-	return report.Assemble(exchange.Build(t)), nil
+	return report.Assemble(exchange.Build(t, selections)), nil
 }
 
 func decode(w http.ResponseWriter, r *http.Request, dst any) error {

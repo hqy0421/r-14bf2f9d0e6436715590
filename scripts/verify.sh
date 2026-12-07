@@ -63,3 +63,37 @@ curl -fsS "$trial/replay" >"$scratch/replay-r3.json"
 curl -fsS "$trial/splits.csv" >"$scratch/r3.csv"
 diff -u examples/dock-r3.csv "$scratch/r3.csv"
 cat "$scratch/r3.csv"
+
+# Manual touch selection: pin l5-touch-b for L5 leg 1, confirm the split uses
+# it, reject a stale repeat, re-sync the pad so the choice is suspended, then
+# withdraw it and confirm automatic pairing resumes.
+cat >"$scratch/select.json" <<'JSON'
+{"version":{"trial":3,"selection":0},"signal":"l5-touch-b"}
+JSON
+submit PUT "$trial/workshop/selections/L5/1" "$scratch/select.json" 200
+curl -fsS "$trial/splits.csv" >"$scratch/r3-selected.csv"
+grep -Fx 'dock-practice,3,L5,1,swim,bounded,29236,29244,observed,horn,selected,l5-touch-b' "$scratch/r3-selected.csv"
+grep -Fx 'dock-practice,3,L5,1,exchange,bounded,78,162,selected,l5-touch-b,observed,l5-leave' "$scratch/r3-selected.csv"
+submit PUT "$trial/workshop/selections/L5/1" "$scratch/select.json" 409
+cat >"$scratch/shifted-marks.json" <<'JSON'
+{"revision":3,"marks":[
+  {"id":"pad-near","source":"pad","raw":1000,"reference":{"lo_ms":5998,"hi_ms":6002}},
+  {"id":"pad-far","source":"pad","raw":71000,"reference":{"lo_ms":75998,"hi_ms":76002}},
+  {"id":"cam-near","source":"cam","raw":0,"reference":{"lo_ms":40,"hi_ms":40}},
+  {"id":"cam-far","source":"cam","raw":2000,"reference":{"lo_ms":80040,"hi_ms":80040}}
+]}
+JSON
+submit PUT "$trial/marks" "$scratch/shifted-marks.json" 200
+curl -fsS "$trial/replay" >"$scratch/replay-suspended.json"
+grep -F '"status":"suspended"' "$scratch/replay-suspended.json"
+grep -F 'outside the window [29000, 32000) ms' "$scratch/replay-suspended.json"
+cat >"$scratch/withdraw.json" <<'JSON'
+{"version":{"trial":4,"selection":1}}
+JSON
+submit POST "$trial/workshop/selections/L5/1/withdraw" "$scratch/withdraw.json" 200
+curl -fsS "$trial/replay" >"$scratch/replay-restored.json"
+if grep -F '"selection"' "$scratch/replay-restored.json"; then
+    echo "withdrawn selection still present in replay" >&2
+    exit 1
+fi
+grep -F '"status":"missing"' "$scratch/replay-restored.json"

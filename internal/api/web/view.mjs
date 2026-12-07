@@ -84,6 +84,7 @@ export function bounds(interval) {
 
 export function labelStatus(status) {
   return ({
+    active: "Active",
     awaiting_marks: "Awaiting marks",
     bounded: "Bounded",
     ambiguous: "Ambiguous",
@@ -95,6 +96,8 @@ export function labelStatus(status) {
     order_uncertain: "Order uncertain",
     outside_calibration: "Outside calibration",
     reference: "Reference clock",
+    selected: "Selected",
+    suspended: "Suspended",
     uncalibrated: "Missing marks",
     unresolved: "Unresolved",
   })[status] || status;
@@ -124,9 +127,9 @@ export async function getJSON(url, init) {
   return data;
 }
 
-export function sendJSON(path, content) {
+export function sendJSON(path, content, method = "POST") {
   return getJSON(path, {
-    method: "POST",
+    method,
     body: JSON.stringify(content),
     headers: {"Content-Type": "application/json"},
   });

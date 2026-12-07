@@ -11,16 +11,20 @@ import (
 	"relayclock/internal/domain"
 )
 
-func (s *Store) ReadWorkshop(id string) (domain.Trial, domain.Inspection, error) {
+func (s *Store) ReadWorkshop(id string) (domain.Trial, domain.Inspection, domain.Selections, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	trial, err := s.read(id)
 	if err != nil {
-		return domain.Trial{}, domain.Inspection{}, err
+		return domain.Trial{}, domain.Inspection{}, domain.Selections{}, err
 	}
 	inspection, err := s.readInspection(trial)
-	return trial, inspection, err
+	if err != nil {
+		return domain.Trial{}, domain.Inspection{}, domain.Selections{}, err
+	}
+	selections, err := s.readSelections(trial)
+	return trial, inspection, selections, err
 }
 
 type WorkshopVersion struct {

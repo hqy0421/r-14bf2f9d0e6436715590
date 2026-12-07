@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"time"
 
 	"relayclock/internal/domain"
+	"relayclock/internal/exchange"
 	"relayclock/internal/journal"
 	"relayclock/internal/report"
 )
@@ -19,6 +21,8 @@ func (s server) mountWorkshop(mux *http.ServeMux) {
 	mux.HandleFunc("GET /trials/{id}/workshop/{sheet}", s.workshopCSV)
 	mux.HandleFunc("POST /trials/{id}/workshop/findings", s.addFinding)
 	mux.HandleFunc("POST /trials/{id}/workshop/findings/{number}/resolve", s.resolveFinding)
+	mux.HandleFunc("PUT /trials/{id}/workshop/selections/{lane}/{leg}", s.selectTouch)
+	mux.HandleFunc("POST /trials/{id}/workshop/selections/{lane}/{leg}/withdraw", s.withdrawTouch)
 }
 
 func (s server) catalog(w http.ResponseWriter, r *http.Request) {
@@ -51,11 +55,11 @@ type deskSnapshot struct {
 }
 
 func (s server) buildDesk(id string) (deskSnapshot, error) {
-	t, inspections, err := s.store.ReadWorkshop(id)
+	t, inspections, selections, err := s.store.ReadWorkshop(id)
 	if err != nil {
 		return deskSnapshot{}, err
 	}
-	brief, review := report.BuildBrief(t, inspections)
+	brief, review := report.BuildBrief(t, inspections, selections)
 	return deskSnapshot{Brief: brief, Review: review}, nil
 }
 
@@ -150,6 +154,73 @@ func (s server) resolveFinding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	current, err := s.store.ResolveFinding(r.PathValue("id"), input.Version, number, input.Text)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	respond(w, http.StatusOK, current)
+}
+
+type touchChoice struct {
+	Version journal.SelectionVersion `json:"version"`
+	Signal  string                   `json:"signal"`
+}
+
+type choiceVersion struct {
+	Version journal.SelectionVersion `json:"version"`
+}
+
+// boundaryRef reads the lane and leg path values of a selection route.
+func boundaryRef(r *http.Request) (string, int, error) {
+	lane := r.PathValue("lane")
+	if !domain.ValidID(lane) {
+		return "", 0, fmt.Errorf("%w: invalid lane id", domain.ErrInvalid)
+	}
+	leg, err := strconv.Atoi(r.PathValue("leg"))
+	if err != nil || leg < 1 {
+		return "", 0, fmt.Errorf("%w: invalid leg number", domain.ErrInvalid)
+	}
+	return lane, leg, nil
+}
+
+func (s server) selectTouch(w http.ResponseWriter, r *http.Request) {
+	lane, leg, err := boundaryRef(r)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	var input touchChoice
+	if err := decode(w, r, &input); err != nil {
+		fail(w, err)
+		return
+	}
+	current, err := s.store.UpdateSelections(r.PathValue("id"), input.Version, func(t domain.Trial, sel *domain.Selections) error {
+		if err := exchange.QualifiedTouch(t, lane, leg, input.Signal); err != nil {
+			return err
+		}
+		return sel.Select(t, lane, leg, input.Signal, time.Now())
+	})
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	respond(w, http.StatusOK, current)
+}
+
+func (s server) withdrawTouch(w http.ResponseWriter, r *http.Request) {
+	lane, leg, err := boundaryRef(r)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	var input choiceVersion
+	if err := decode(w, r, &input); err != nil {
+		fail(w, err)
+		return
+	}
+	current, err := s.store.UpdateSelections(r.PathValue("id"), input.Version, func(_ domain.Trial, sel *domain.Selections) error {
+		return sel.Withdraw(lane, leg)
+	})
 	if err != nil {
 		fail(w, err)
 		return
