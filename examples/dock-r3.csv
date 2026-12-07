@@ -1,0 +1,7 @@
+trial,revision,lane,leg,kind,status,lower_ms,upper_ms,from_status,from_signal,to_status,to_signal
+dock-practice,3,L4,1,swim,bounded,28996,29004,observed,horn,observed,l4-touch1
+dock-practice,3,L4,1,exchange,bounded,78,162,observed,l4-touch1,observed,l4-leave
+dock-practice,3,L4,2,swim,bounded,30038,30122,observed,l4-leave,observed,l4-touch2
+dock-practice,3,L5,1,swim,unresolved,,,observed,horn,ambiguous,
+dock-practice,3,L5,1,exchange,unresolved,,,ambiguous,,observed,l5-leave
+dock-practice,3,L5,2,swim,bounded,30598,30682,observed,l5-leave,observed,l5-touch2

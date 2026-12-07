@@ -1,0 +1,148 @@
+{
+  "id": "dock-practice",
+  "sources": [
+    {
+      "id": "deck",
+      "kind": "timer",
+      "raw_radius": 2
+    },
+    {
+      "id": "pad",
+      "kind": "pad",
+      "raw_radius": 0
+    },
+    {
+      "id": "cam",
+      "kind": "video",
+      "raw_radius": 1
+    },
+    {
+      "id": "spare",
+      "kind": "video",
+      "raw_radius": 1
+    }
+  ],
+  "lanes": [
+    {
+      "id": "L4",
+      "windows": [
+        {
+          "from_ms": 29000,
+          "to_ms": 32000
+        },
+        {
+          "from_ms": 59000,
+          "to_ms": 63000
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "windows": [
+        {
+          "from_ms": 29000,
+          "to_ms": 32000
+        },
+        {
+          "from_ms": 59000,
+          "to_ms": 63000
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "id": "pad-near",
+      "source": "pad",
+      "raw": 1000,
+      "reference": {
+        "lo_ms": 998,
+        "hi_ms": 1002
+      }
+    },
+    {
+      "id": "pad-far",
+      "source": "pad",
+      "raw": 71000,
+      "reference": {
+        "lo_ms": 70998,
+        "hi_ms": 71002
+      }
+    },
+    {
+      "id": "cam-near",
+      "source": "cam",
+      "raw": 0,
+      "reference": {
+        "lo_ms": 0,
+        "hi_ms": 0
+      }
+    },
+    {
+      "id": "cam-far",
+      "source": "cam",
+      "raw": 2000,
+      "reference": {
+        "lo_ms": 80000,
+        "hi_ms": 80000
+      }
+    }
+  ],
+  "signals": [
+    {
+      "id": "horn",
+      "source": "deck",
+      "kind": "start",
+      "raw": 1000
+    },
+    {
+      "id": "l4-touch1",
+      "source": "pad",
+      "lane": "L4",
+      "kind": "touch",
+      "raw": 30000
+    },
+    {
+      "id": "l4-leave",
+      "source": "cam",
+      "lane": "L4",
+      "kind": "leave",
+      "raw": 752
+    },
+    {
+      "id": "l4-touch2",
+      "source": "pad",
+      "lane": "L4",
+      "kind": "touch",
+      "raw": 60200
+    },
+    {
+      "id": "l5-touch-a",
+      "source": "pad",
+      "lane": "L5",
+      "kind": "touch",
+      "raw": 30200
+    },
+    {
+      "id": "l5-touch-b",
+      "source": "pad",
+      "lane": "L5",
+      "kind": "touch",
+      "raw": 30240
+    },
+    {
+      "id": "l5-spare",
+      "source": "spare",
+      "lane": "L5",
+      "kind": "leave",
+      "raw": 758
+    },
+    {
+      "id": "l5-touch2",
+      "source": "pad",
+      "lane": "L5",
+      "kind": "touch",
+      "raw": 61000
+    }
+  ]
+}

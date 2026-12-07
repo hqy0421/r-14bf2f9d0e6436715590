@@ -1,0 +1,12 @@
+{
+  "revision": 2,
+  "signals": [
+    {
+      "id": "l5-leave",
+      "source": "cam",
+      "lane": "L5",
+      "kind": "leave",
+      "raw": 758
+    }
+  ]
+}

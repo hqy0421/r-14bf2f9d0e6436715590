@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayClock workshop</title>
+  <link rel="stylesheet" href="/workshop/assets/workshop.css">
+  <script type="module" src="/workshop/assets/desk.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <a class="brand" href="/workshop/">RelayClock</a>
+      <span>Timing workshop</span>
+      <span id="revision" class="revision" hidden></span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intake" aria-labelledby="open-title">
+      <h1 id="open-title">Open a trial</h1>
+      <div class="intake-controls">
+        <form id="open-form">
+          <label for="trial-id">Trial ID</label>
+          <div class="field-row">
+            <input id="trial-id" name="trial" maxlength="64" required list="known-ids"
+                   pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,63}" autocomplete="off">
+            <datalist id="known-ids"></datalist>
+            <button>Open</button>
+            <button id="more-trials" type="button" hidden>Load more IDs</button>
+          </div>
+        </form>
+        <form id="import-form">
+          <label for="trial-file">Import a trial file</label>
+          <div class="field-row">
+            <input id="trial-file" name="file" type="file" accept=".json,application/json" required>
+            <button>Import</button>
+          </div>
+        </form>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </section>
+
+    <div id="workspace" hidden>
+      <nav class="tabs" aria-label="Workshop views" id="views">
+        <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="calibration" aria-pressed="false">Calibrations</button>
+        <button type="button" data-view="observations" aria-pressed="false">Observations</button>
+        <button type="button" data-view="findings" aria-pressed="false">Inspection findings</button>
+      </nav>
+
+      <section id="overview" data-panel aria-labelledby="overview-title">
+        <h2 id="overview-title">Trial overview</h2>
+        <div id="summary" class="summary"></div>
+        <div class="section-head">
+          <h3>Lane coverage</h3>
+          <a id="lanes-export">Download lane sheet</a>
+        </div>
+        <div id="lanes"></div>
+        <div class="section-head">
+          <h3>Planned windows and observed time</h3>
+          <button type="button" id="print-timeline">Print timeline</button>
+        </div>
+        <div class="timeline-tools" id="timeline-tools">
+          <label>Lane <select id="timeline-lane"></select></label>
+          <label>Fit
+            <select id="timeline-fit">
+              <option value="combined">Windows and observations</option>
+              <option value="schedule">Planned range</option>
+              <option value="capture">Observed range</option>
+            </select>
+          </label>
+        </div>
+        <div id="timeline"></div>
+        <div class="section-head">
+          <h3>Split results</h3>
+          <a id="splits-export">Download native splits CSV</a>
+        </div>
+        <div id="splits"></div>
+      </section>
+
+      <section id="calibration" data-panel hidden aria-labelledby="calibration-title">
+        <div class="section-head">
+          <h2 id="calibration-title">Source calibrations</h2>
+          <a id="calibration-export">Download calibration sheet</a>
+        </div>
+        <label for="source-id">Source</label>
+        <select id="source-id"></select>
+        <div id="calibration-info"></div>
+      </section>
+
+      <section id="observations" data-panel hidden aria-labelledby="observations-title">
+        <div class="section-head">
+          <h2 id="observations-title">Original observations</h2>
+          <a id="readings-export">Download matching readings</a>
+        </div>
+        <form id="observations-filter" class="inline-form">
+          <label>Lane <select name="lane"></select></label>
+          <label>Source <select name="source"></select></label>
+          <label>Mapping
+            <select name="status">
+              <option value="">All mapping states</option>
+              <option value="mapped">Mapped</option>
+              <option value="uncalibrated">Missing marks</option>
+              <option value="outside_calibration">Outside calibration</option>
+            </select>
+          </label>
+          <label>Signal ID <input name="search" maxlength="64" type="search"></label>
+        </form>
+        <p id="observation-total" role="status"></p>
+        <div id="observation-table"></div>
+        <div class="pager" id="observation-pager"></div>
+        <article id="observation-details" class="subpanel" hidden></article>
+      </section>
+
+      <section id="findings" data-panel hidden aria-labelledby="findings-title">
+        <h2 id="findings-title">Inspection findings</h2>
+        <p>Record setup and procedure follow-ups alongside a trial.</p>
+        <form id="add-finding" class="subpanel">
+          <div class="inline-form">
+            <label>Category
+              <select name="kind">
+                <option value="procedure">Procedure</option>
+                <option value="equipment">Equipment</option>
+                <option value="follow_up">Follow-up</option>
+              </select>
+            </label>
+            <label>Applies to
+              <select name="subject">
+                <option value="trial">Whole trial</option>
+                <option value="lane">Lane</option>
+                <option value="source">Source</option>
+              </select>
+            </label>
+            <label id="finding-target" hidden>Target <select name="subject_id"></select></label>
+          </div>
+          <label for="finding-text">Finding</label>
+          <textarea name="text" id="finding-text" rows="3" maxlength="640" required></textarea>
+          <button>Add finding</button>
+        </form>
+        <form id="findings-filter" class="inline-form">
+          <label>State
+            <select name="state">
+              <option value="">All findings</option>
+              <option value="open">Open</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </label>
+          <label>Category
+            <select name="kind">
+              <option value="">All categories</option>
+              <option value="procedure">Procedure</option>
+              <option value="equipment">Equipment</option>
+              <option value="follow_up">Follow-up</option>
+            </select>
+          </label>
+        </form>
+        <div id="findings-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+

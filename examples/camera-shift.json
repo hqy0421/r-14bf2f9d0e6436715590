@@ -1,0 +1,41 @@
+{
+  "revision": 1,
+  "marks": [
+    {
+      "id": "pad-near",
+      "source": "pad",
+      "raw": 1000,
+      "reference": {
+        "lo_ms": 998,
+        "hi_ms": 1002
+      }
+    },
+    {
+      "id": "pad-far",
+      "source": "pad",
+      "raw": 71000,
+      "reference": {
+        "lo_ms": 70998,
+        "hi_ms": 71002
+      }
+    },
+    {
+      "id": "cam-near",
+      "source": "cam",
+      "raw": 0,
+      "reference": {
+        "lo_ms": 40,
+        "hi_ms": 40
+      }
+    },
+    {
+      "id": "cam-far",
+      "source": "cam",
+      "raw": 2000,
+      "reference": {
+        "lo_ms": 80040,
+        "hi_ms": 80040
+      }
+    }
+  ]
+}
